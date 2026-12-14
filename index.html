@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#110c08" />
+    <title>Вадуд — чайхона в Нижнекамске</title>
+    <meta
+      name="description"
+      content="Узбекская кухня, блюда с мангала и завтраки. Нижнекамск, проспект Мира, 61Г."
+    />
+    <meta
+      property="og:image"
+      content="https://manath-iq.github.io/vadud/assets/hero.webp"
+    />
+    <link rel="icon" href="icon.svg" />
+    <link
+      rel="preload"
+      href="assets/oswald-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="hero" id="top">
+        <picture
+          ><source
+            media="(max-aspect-ratio: 4/5)"
+            srcset="assets/mobile.webp" />
+          <img fetchpriority="high" src="assets/hero.webp" alt=""
+        /></picture>
+        <header>
+          <a href="#contacts" class="city">Нижнекамск</a>
+          <div class="brand">
+            <h1>ВАДУД</h1>
+            <span>Чайхона</span>
+          </div>
+          <nav>
+            <a href="#hall">Атмосфера</a><button data-menu="">Меню</button
+            ><a href="#events">Банкеты</a><a href="#contacts">Контакты</a>
+          </nav>
+          <a href="#book" class="line">Выбрать стол ↓</a>
+        </header>
+        <div class="herofoot">
+          <a href="#contacts">Пр. Мира, 61Г</a
+          ><a class="scroll" href="#hall" aria-label="Дальше">↓</a
+          ><button class="line" data-menu="">Смотреть меню ↗</button>
+        </div>
+      </section>
+      <section class="split" id="hall">
+        <img
+          loading="lazy"
+          src="assets/hall.webp"
+          alt="Зал с круглыми диванами и подвесными светильниками"
+        />
+        <div class="copy">
+          <small>Атмосфера</small>
+          <h2>За одним<br /><em>столом</em></h2>
+          <p>
+            Собирайтесь всей семьёй на плов и горячие лепёшки. В зале —
+            панорамные окна и мягкие диваны, а для детей есть игровая комната.
+          </p>
+          <a class="line" href="#book">Выбрать стол ↓</a>
+        </div>
+      </section>
+      <section class="story" aria-label="Чай и мангал">
+        <img
+          loading="lazy"
+          src="assets/tea.webp"
+          alt="Чай в расписной пиале"
+        /><img loading="lazy" src="assets/fire.webp" alt="Шашлык на углях" />
+        <h2>Чай <i>и</i><br /><em>огонь</em></h2>
+        <div>
+          <p aria-live="polite">Заварим чай, пока накрывают на стол</p>
+          <div class="switch">
+            <button aria-pressed="true">Чай</button
+            ><button aria-pressed="false">Мангал</button>
+          </div>
+        </div>
+      </section>
+      <section id="kitchen">
+        <div class="row">
+          <h2>Кухня</h2>
+          <p>Плов из казана, манты и мясо на углях.<br />Готовим халяль.</p>
+          <div class="arrows">
+            <button aria-label="Назад">←</button
+            ><button aria-label="Вперёд">→</button>
+          </div>
+        </div>
+        <div class="rail"></div>
+        <button class="line" data-menu="">Смотреть меню ↗</button>
+      </section>
+      <section id="book">
+        <div>
+          <small>Бронирование</small>
+          <h2>Ваш <em>стол</em></h2>
+          <p>
+            Выберите день, время и зал. Столик подтвердит администратор по
+            телефону.
+          </p>
+        </div>
+        <div class="fields">
+          <label>Дата<input type="date" id="date" required /></label
+          ><label>Время<select id="time"></select></label>
+          <label
+            >Гостей<input
+              type="number"
+              id="guests"
+              min="1"
+              max="300"
+              value="2"
+              required
+          /></label>
+          <label
+            >Зал<select id="zone">
+              <option>Основной зал</option>
+              <option>VIP-зал</option>
+            </select></label
+          >
+          <output id="summary"></output>
+          <a class="cta" href="tel:+79870679090">Позвонить для брони ↗</a>
+        </div>
+      </section>
+      <section id="events" class="poster">
+        <img
+          loading="lazy"
+          src="assets/banquet.webp"
+          alt="Сервировка праздничного стола"
+        />
+        <div>
+          <small>Банкеты</small>
+          <h2>Семейные<br /><em>праздники</em></h2>
+          <p>
+            День рождения в кругу близких или большой юбилей. Подберём зал и
+            составим меню на вашу компанию.
+          </p>
+          <a class="line" href="#book">Обсудить банкет ↗</a>
+        </div>
+      </section>
+      <section class="split" id="breakfast">
+        <img
+          loading="lazy"
+          src="assets/morning.webp"
+          alt="Утренний стол с яичницей и чаем"
+        />
+        <div class="copy">
+          <small>Каждый день с 08:00 до 10:00</small>
+          <h2>Доброе<br /><em>утро</em></h2>
+          <p>
+            Шакшука к утреннему чаю или горячие сырники с ягодами и сметаной.
+          </p>
+          <button class="line" data-menu="Завтраки">Меню завтраков ↗</button>
+        </div>
+      </section>
+    </main>
+    <footer id="contacts">
+      <h2>До встречи<br />на Мира</h2>
+      <div>
+        <small>Чайхона Вадуд</small>
+        <p>Нижнекамск, проспект Мира, 61Г<br />Ежедневно с 08:00 до 23:00</p>
+        <a
+          class="line"
+          href="https://yandex.ru/maps/org/chaykhona_vadud/182301792920/"
+          >На карте ↗</a
+        >
+      </div>
+      <div>
+        <small>Бронь и банкеты</small>
+        <p><a href="tel:+79870679090">+7 987 067-90-90</a></p>
+        <a class="line" href="https://vk.ru/vadudnk">ВКонтакте ↗</a>
+      </div>
+      <a href="#top" aria-label="В начало">↑</a>
+    </footer>
+    <nav class="dock">
+      <button data-menu="">Меню</button><a href="#events">Банкеты</a
+      ><a href="#book">Выбрать стол</a>
+    </nav>
+    <dialog aria-labelledby="title">
+      <div class="toolbar">
+        <div class="row">
+          <h2 id="title">Меню</h2>
+          <button class="close" aria-label="Закрыть">×</button>
+        </div>
+        <div class="filters">
+          <button data-filter="">Все блюда</button
+          ><button data-filter="Завтраки">Завтраки</button><span></span>
+        </div>
+      </div>
+      <div class="results"></div>
+      <div class="total"></div>
+    </dialog>
+  </body>
+</html>
