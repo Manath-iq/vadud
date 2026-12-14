@@ -1,0 +1,300 @@
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import menu from "../menu.js";
+const base = readFileSync("src/base.txt", "utf8");
+const extract = (a, b) =>
+  base.slice(base.indexOf(a), base.indexOf(b, base.indexOf(a)));
+const phone =
+  '<a class="cta" href="tel:+79870679090">Позвонить в чайхону ↗</a>';
+const pic = (img, alt = "", lazy = true) =>
+  `<img ${lazy ? 'loading="lazy"' : ""} src="assets/${img}.webp" alt="${alt}">`;
+const link = (url, title) => `<a class="line" href="${url}">${title} ↗</a>`;
+const pages = [
+  ["", "Главная", "hero"],
+  ["menu", "Меню", "plov"],
+  ["booking", "Выбрать стол", "window"],
+  ["about", "О чайхоне", "kazan"],
+  ["halls", "Наши залы", "hall"],
+  ["banquets", "Банкеты", "banquet"],
+  ["breakfast", "Завтраки", "morning"],
+  ["family", "Детям", "family"],
+  ["gallery", "Галерея", "spread"],
+  ["reviews", "Отзывы", "tea"],
+  ["contacts", "Контакты", "hall"],
+  ["cart", "Корзина", "manty"],
+];
+const toggle =
+  '<button class="toggle" aria-haspopup="dialog"><i></i>Разделы</button>';
+const cart = '<a href="cart/">Корзина <span class="count">0</span></a>';
+const nav = `<dialog class="directory"><div><button class="close" aria-label="Закрыть">×</button><nav>${pages.map(([slug, name, f]) => `<a data-image="${f}" href="${slug ? slug + "/" : "./"}">${name}</a>`).join("")}</nav></div>${pic("hero")}</dialog>`;
+const bar = `<div class="bar">${toggle}<a class="word" href="./">ВАДУД</a><nav><a href="menu/">Меню</a>${cart}<a href="booking/">Выбрать стол ↗</a></nav></div>`;
+const footer = extract("<footer", "<dialog")
+  .replace("#top", "./")
+  .replace('<button data-menu="">Меню</button>', '<a href="menu/">Меню</a>')
+  .replace('<a href="#events">Банкеты</a', "" + cart.slice(0, -1))
+  .replace("#book", "booking/");
+const yandex =
+  "https://yandex.ru/maps/org/chaykhona_vadud/182301792920/reviews/";
+const gis = "https://2gis.ru/nizhnekamsk/firm/70000001080351404/tab/reviews";
+const reviews = `<section class="ratings"><div><small>Хорошее место · 2026</small><h2>Гости <em>о нас</em></h2></div><a href="${yandex}"><strong>5,0</strong>Яндекс Карты ↗</a><a href="${gis}"><strong>4,8</strong>2ГИС ↗</a></section>`;
+function page(path, content, title) {
+  const depth = path ? path.split("/").length : 0;
+  const head = extract("<!doctype", "<body>")
+    .replace("<head>", `<head><base href="${"../".repeat(depth) || "./"}">`)
+    .replace(
+      "<title>",
+      `<title>${title || pages.find((p) => p[0] === path)?.[1]} · `,
+    );
+  if (path) mkdirSync(path, { recursive: true });
+  writeFileSync(
+    (path ? path + "/" : "") + "index.html",
+    head +
+      `<body>${path ? bar : bar.replace('class="bar"', 'class="bar floating" inert')}<main>${content}</main>${footer}${nav}<dialog class="viewer"><button class="close" aria-label="Закрыть">×</button><img alt=""><button aria-label="Назад">←</button><button aria-label="Вперёд">→</button></dialog></body></html>`,
+  );
+}
+const banner = (file, kicker, title, desc = "", cta = "") =>
+  `<section class="poster banner">${pic(file, "", false)}<div><small>${kicker}</small><h2>${title}</h2>${desc ? "<p>" + desc + "</p>" : ""}${cta}</div></section>`;
+const split = (file, kicker, title, desc, cta = "", cls = "") =>
+  `<section class="split ${cls}">${pic(file)}<div class="copy"><small>${kicker}</small><h2>${title}</h2><p>${desc}</p>${cta}</div></section>`;
+const hero = extract('<section class="hero"', '<section class="split"')
+  .replace(
+    "</picture>",
+    '</picture><img class="alternate" alt=""><div class="slides"><button aria-label="Застолье" aria-pressed="true"></button><button aria-label="Зал" aria-pressed="false"></button><button aria-label="Мангал" aria-pressed="false"></button></div>',
+  )
+  .replace(/<a href="#contacts" class="city".*?<\/a>/, toggle)
+  .replace(
+    /<nav>[\s\S]*?<\/nav>/,
+    '<nav><a href="menu/">Меню</a><a href="halls/">Залы</a><a href="banquets/">Банкеты</a>' +
+      cart +
+      "</nav>",
+  )
+  .replace("#book", "booking/")
+  .replace("стол ↓", "стол ↗")
+  .replace("#contacts", "contacts/")
+  .replace(
+    /<button class="line" data-menu="">Смотреть меню ↗<\/button>/,
+    link("menu/", "Смотреть меню"),
+  );
+const story = extract('<section class="story"', '<section id="kitchen"')
+  .replace(
+    '<button aria-pressed="false">Мангал',
+    '<button aria-pressed="false">Казан</button><button aria-pressed="false">Мангал',
+  )
+  .replace("</h2>", "</h2>" + pic("kazan"));
+const kitchen = extract('<section id="kitchen"', '<section id="book"')
+  .replace(
+    '<div class="rail"></div>',
+    `<div class="rail">${menu.map((d) => `<a href="menu/${d.file}/"><span>${pic(d.file, d.name)}</span><b>${d.price} ₽</b>${d.name}</a>`).join("")}</div>`,
+  )
+  .replace(/<button class="line".*?<\/button>/, link("menu/", "Смотреть меню"));
+const events = extract(
+  '<section id="events"',
+  '<section class="split" id="breakfast"',
+)
+  .replace("#book", "banquets/")
+  .replace("Обсудить банкет", "Собрать банкетное меню");
+const morning = extract(
+  '<section class="split" id="breakfast"',
+  "</main>",
+).replace(
+  /<button class="line".*?<\/button>/,
+  link("breakfast/", "Меню завтраков"),
+);
+const family = split(
+  "family",
+  "С детьми",
+  "Всей<br><em>семьёй</em>",
+  "Пока взрослые беседуют за чаем, дети могут поиграть в детской комнате. Для маленьких гостей есть отдельное меню.",
+  link("family/", "Детям"),
+  "reverse",
+);
+const intro = `<section id="hall" class="intro"><small>Нижнекамск · проспект Мира, 61Г</small><p>Здесь ломают ${pic("morning")} лепёшку руками, делят плов ${pic("plov")} на всех и подливают <em>чай</em> ${pic("tea")} друг другу.</p>${link("about/", "О чайхоне")}</section>`;
+const halls = split(
+  "hall",
+  "Наши залы",
+  "За одним<br><em>столом</em>",
+  "Панорамные окна, мягкие полукруглые диваны и отдельный VIP-зал. В чайхоне до 300 мест.",
+  link("halls/", "Осмотреть залы"),
+);
+const bookLink = banner(
+  "window",
+  "Бронирование",
+  "Ваш <em>стол</em>",
+  "У окна, в общем зале или отдельно для своей компании.",
+  link("booking/", "Выбрать место"),
+);
+const gallery = (files) =>
+  `<div class="gallery">${files.map(([f, n]) => `<button data-photo="${f}">${pic(f, n)}<span>${n} ↗</span></button>`).join("")}</div>`;
+const photos = [
+  ["hall", "Основной зал"],
+  ["tea", "За чаем"],
+  ["kazan", "Плов из казана"],
+  ["window", "У окна"],
+  ["fire", "Мангал"],
+  ["banquet", "Банкетный стол"],
+  ["family", "Семейный обед"],
+  ["spread", "Дастархан"],
+  ["morning", "Завтрак"],
+];
+page(
+  "",
+  hero +
+    intro +
+    kitchen +
+    story +
+    halls +
+    bookLink +
+    events +
+    family +
+    morning +
+    `<section class="album"><div class="row"><h2>Вадуд <em>в кадре</em></h2>${link("gallery/", "Галерея")}</div>${gallery(photos.slice(1, 4))}</section>` +
+    reviews +
+    link("reviews/", "Что пишут гости").replace(
+      'class="line"',
+      'class="line more"',
+    ),
+);
+const grid = (list) =>
+  `<div class="catalog">${list.map((d) => `<article data-group="${d.breakfast ? "morning" : "main"}"><a href="menu/${d.file}/">${pic(d.file, d.name)}<h3>${d.name}</h3></a><div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div></article>`).join("")}</div>`;
+page(
+  "menu",
+  banner("spread", "Халяль · Нижнекамск", "Кухня <em>Вадуда</em>") +
+    `<div class="tabs"><button data-filter="all" aria-pressed="true">Все блюда</button><button data-filter="main">Основные</button><button data-filter="morning">Завтраки</button>${cart}</div>` +
+    grid(menu),
+);
+const descriptions = [
+  "Золотистый рис с морковью и мясом, целая головка чеснока и острый перец. Из казана прямо на расписной ляган.",
+  "Кусочки говяжьей вырезки на углях. К шашлыку — тонкие кольца лука и свежая зелень.",
+  "Тонкое тесто и сочная мясная начинка. Готовим на пару и подаём горячими со сметаной.",
+  "Густой бульон с мясом, длинная лапша, сладкий перец и зелень.",
+  "Творожные сырники с золотистой корочкой, сметаной и ягодами.",
+  "Яйца в густом соусе из помидоров и сладкого перца со свежей зеленью.",
+];
+menu.forEach((d, i) =>
+  page(
+    "menu/" + d.file,
+    `<section class="detail">${pic(d.file, d.name, false)}<div>${link("menu/", "Меню")}<h2>${d.name}</h2><p>${descriptions[i]}</p>${d.breakfast ? "<p>С 08:00 до 10:00</p>" : ""}<div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div>${link("cart/", "Перейти в корзину")}</div></section><h2 class="heading">Ещё <em>к столу</em></h2>` +
+      grid(
+        menu.filter((x) => x !== d && x.breakfast === d.breakfast).slice(0, 2),
+      ),
+    d.name,
+  ),
+);
+page(
+  "breakfast",
+  banner(
+    "morning",
+    "Ежедневно · 08:00 — 10:00",
+    "Доброе<br><em>утро</em>",
+    "Начните утро у панорамного окна с горячего завтрака и чашки чая.",
+  ) +
+    grid(menu.filter((d) => d.breakfast)) +
+    bookLink,
+);
+page(
+  "about",
+  banner(
+    "spread",
+    "Чайхона Вадуд",
+    "За одним<br><em>столом</em>",
+    "На Востоке дастарханом называют и скатерть, и весь накрытый стол. За ним собирают семью и встречают гостей.",
+  ) +
+    split(
+      "kazan",
+      "Узбекская кухня",
+      "Из <em>казана</em>",
+      "Рис, морковь, мясо и чеснок томятся вместе. Горячий плов подают на большом расписном блюде — лягане.",
+      link("menu/plov/", "Плов по-чайхански"),
+    ) +
+    story +
+    halls,
+);
+page(
+  "halls",
+  banner(
+    "hall",
+    "До 300 мест в чайхоне",
+    "Наши <em>залы</em>",
+    "В основном зале — мягкие диваны, тёплый свет и панорамные окна.",
+    link("booking/", "Выбрать стол"),
+  ) +
+    split(
+      "window",
+      "Основной зал",
+      "У <em>окна</em>",
+      "Для неспешного завтрака вдвоём или обеда с видом на город.",
+      link("booking/?zone=window", "Выбрать место у окна"),
+    ) +
+    split(
+      "banquet",
+      "VIP-зал",
+      "Своей<br><em>компанией</em>",
+      "Для отдельной встречи или семейного торжества. Вместимость и условия подскажет администратор.",
+      link("booking/?zone=vip", "Обсудить VIP-зал"),
+      "reverse",
+    ) +
+    family,
+);
+page(
+  "family",
+  banner(
+    "family",
+    "Семейный обед",
+    "Маленьким<br><em>гостям</em>",
+    "В чайхоне есть детская комната и уголок для игр.",
+  ) +
+    split(
+      "cakes",
+      "Детское меню",
+      "Что <em>выбрать</em>",
+      "Куриная котлета с пюре, детский бургер или наггетсы. Состав и наличие блюд уточните у официанта. А утром можно заказать сырники на всю семью.",
+      link("breakfast/", "Завтраки"),
+    ) +
+    bookLink,
+);
+page(
+  "gallery",
+  '<h2 class="heading">Вадуд <em>в кадре</em></h2>' +
+    gallery(photos) +
+    bookLink,
+);
+page(
+  "reviews",
+  reviews +
+    `<section class="quotes"><blockquote>«Всё вкусно, уютно и тепло и приятная музыка»<br>${link(gis, "Отзыв в 2ГИС")}</blockquote><blockquote>«Потрясающий вид из панорамных окон!»<br>${link(yandex, "Отзыв на Яндекс Картах")}</blockquote></section>` +
+    bookLink,
+);
+page(
+  "contacts",
+  banner(
+    "window",
+    "Нижнекамск · 08:00 — 23:00",
+    "Мира, <em>61Г</em>",
+    "Остановка «Молодёжная», рядом с Рамус Моллом. У чайхоны есть парковка.",
+    phone,
+  ) +
+    `<section class="map"><iframe loading="lazy" title="Вадуд на карте Нижнекамска" src="https://yandex.ru/map-widget/v1/?mode=search&oid=182301792920&ol=biz&z=17"></iframe>${link("https://2gis.ru/nizhnekamsk/firm/70000001080351404", "Посмотреть вход в 2ГИС")}</section>`,
+);
+const fields = extract('<div class="fields">', '<output id="summary">').replace(
+  "<option>VIP-зал",
+  "<option>У окна</option><option>VIP-зал",
+);
+page(
+  "booking",
+  `<section id="book"><div><small>Планирование визита</small><h2>Ваш <em>стол</em></h2><p>Выберите удобное место на условной схеме. Наличие столов и бронь подтвердит администратор по телефону.</p>${fields}<output id="summary"></output></div></div><div class="seating"><small>Панорамные окна</small><div class="plan"></div><div id="seat"></div></div></section><div class="actions">${link("menu/", "Подобрать блюда")}${phone}</div>` +
+    gallery([photos[0], photos[3], photos[5]]),
+);
+page(
+  "cart",
+  `<h2 class="heading">Ваш <em>заказ</em></h2><section class="basket"><div id="basket"></div><div><div class="tabs"><button data-mode="hall" aria-pressed="true">К столику</button><button data-mode="take">С собой</button></div><h3 id="cost"></h3><p id="method"></p><div id="confirm"></div>${link("menu/", "Вернуться в меню")}</div></section>`,
+);
+page(
+  "banquets",
+  banner(
+    "banquet",
+    "Банкеты",
+    "Семейные<br><em>праздники</em>",
+    "Выберите повод и составьте меню для своей компании.",
+  ) +
+    `<section class="basket banquet"><div><h2>На <em>всех</em></h2><p>Предварительный расчёт блюд по меню. Напитки, аренда и обслуживание в сумму не входят.</p><label>Повод<select id="event"><option>День рождения</option><option>Семейный праздник</option><option>Корпоратив</option><option>Поминальный обед</option></select></label><p id="advice"></p><label>Гостей<input type="number" id="people" min="1" max="300" value="12"></label></div><div><div id="portions"></div><h3 id="estimate" aria-live="polite"></h3>${phone}</div></section>` +
+    halls,
+);
