@@ -1,8 +1,20 @@
 import { icon } from "./icons.js";
-import menu from "./menu.js";
+import menu from "./menu.js?v=5";
+import {
+  read,
+  write,
+  sum,
+  money,
+  review,
+  today,
+  inputDate,
+  dateText,
+  breakfast,
+  hasMorning,
+  visitText,
+} from "./order.js?v=5";
 const $ = (s) => document.querySelector(s);
 const all = (s) => document.querySelectorAll(s);
-const money = (n) => n.toLocaleString("ru-RU") + " ₽";
 const rail = $(".rail");
 all(".arrows button").forEach(
   (b, i) =>
@@ -79,37 +91,110 @@ all("[data-filter]").forEach(
       );
     }),
 );
-const cart = JSON.parse(sessionStorage.getItem("vadud") || "{}");
-const sum = (obj) => menu.reduce((n, d) => n + (obj[d.file] || 0) * d.price, 0);
+function dateLabel(date) {
+  if (!date.parentElement.classList.contains("date-display")) {
+    const shell = document.createElement("span");
+    shell.className = "date-display";
+    shell.innerHTML =
+      '<span aria-hidden="true"></span><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+    date.replaceWith(shell);
+    shell.append(date);
+  }
+  date.parentElement.firstChild.textContent = date.value
+    ? new Date(date.valueAsNumber).toLocaleDateString("ru-RU", {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Выберите дату";
+}
+const cart = read("");
+const portions = $("#portions"),
+  basket = $("#basket");
+const plan = read("-banquet", {
+  people: 12,
+  event: 0,
+  day: inputDate(today() + 86400000),
+  manual: false,
+  items: { plov: 6, kebab: 3, manty: 3 },
+});
+const amounts = portions ? plan.items : cart;
 const line = (d) =>
   `<div class="food"><a href="menu/${d.file}/"><img src="assets/${d.file}.webp" alt="">${d.name}<small>${d.price} ₽</small></a><div data-qty="${d.file}"></div></div>`;
-const portions = $("#portions");
-const amounts = portions ? { plov: 6, kebab: 3, manty: 3 } : cart;
+const menuNotice = document.createElement("div");
+menuNotice.className = "toast";
+menuNotice.setAttribute("role", "status");
+menuNotice.hidden = true;
+document.body.append(menuNotice);
+function morningConflict() {
+  const visit = read("-visit", null);
+  return visit && !breakfast(visit.time) && read("-mode", "hall") === "hall";
+}
 if (portions) {
+  const people = $("#people"),
+    event = $("#event"),
+    date = $("#eventDay");
   portions.innerHTML = menu
     .filter((d) => !d.breakfast)
     .map(line)
     .join("");
-  $("#event").onchange = () =>
-    ($("#advice").textContent = [
-      "Уточните у администратора условия подачи праздничного торта.",
-      "Для тихой встречи спросите про VIP-зал.",
-      "Обсудите рассадку и время подачи горячих блюд.",
-      "Согласуйте время и отдельный стол для близких.",
-    ][$("#event").selectedIndex]);
-  $("#event").onchange();
-  $("#people").oninput = () => {
-    const n = +$("#people").value;
-    if ($("#people").checkValidity() && n) {
-      amounts.plov = Math.ceil(n / 2);
-      amounts.kebab = Math.floor(n / 4);
-      amounts.manty = n - amounts.plov - amounts.kebab;
-      amounts.lagman = 0;
+  function suggest() {
+    const n = +people.value;
+    amounts.plov = Math.ceil(n / 2);
+    amounts.kebab = Math.floor(n / 4);
+    amounts.manty = n - amounts.plov - amounts.kebab;
+    amounts.lagman = 0;
+  }
+  const advice = [
+    "Уточните у администратора условия подачи праздничного торта.",
+    "Для тихой встречи спросите про VIP-зал.",
+    "Обсудите рассадку и время подачи горячих блюд.",
+    "Согласуйте время и отдельный стол для близких.",
+  ];
+  function updatePlan() {
+    $("#advice").textContent = advice[event.selectedIndex];
+    plan.event = event.selectedIndex;
+    dateLabel(date);
+    if (date.validity.valid) plan.day = date.value;
+    if (people.validity.valid) {
+      plan.people = +people.value;
+      if (!plan.manual) suggest();
     }
+    write("-banquet", plan);
     render();
+  }
+  function restorePlan() {
+    const saved = read("-banquet", plan);
+    Object.assign(amounts, saved.items);
+    Object.assign(plan, saved, { items: amounts });
+    people.value = plan.people;
+    event.selectedIndex = plan.event;
+    date.min = inputDate(today());
+    date.value = plan.day < date.min ? "" : plan.day;
+    updatePlan();
+  }
+  people.required = true;
+  event.onchange = date.oninput = people.oninput = updatePlan;
+  $("#recalculate").onclick = () => {
+    plan.manual = false;
+    updatePlan();
   };
+  $("#banquetReview").onclick = () => {
+    if (!date.reportValidity() || !people.reportValidity()) return;
+    review({
+      kind: "Банкет · " + event.value,
+      details: dateText(date.valueAsNumber) + " · " + people.value + " чел.",
+      items: amounts,
+      day: date.valueAsNumber,
+      people: plan.people,
+    });
+  };
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) restorePlan();
+  });
+  restorePlan();
 }
-const basket = $("#basket");
 function render() {
   all(".count").forEach(
     (el) => (el.textContent = Object.values(cart).reduce((a, b) => a + b, 0)),
@@ -122,59 +207,142 @@ function render() {
         .join("") || "<p>Вы пока не выбрали блюда.</p>";
     $("#cost").textContent = "Итого " + money(sum(cart));
     $("#confirm").hidden = !sum(cart);
+    cartMode();
   }
-  if (portions)
-    $("#estimate").textContent =
-      $("#people").checkValidity() && +$("#people").value
-        ? money(sum(amounts)) +
-          " · " +
-          money(Math.round(sum(amounts) / $("#people").value)) +
-          " на гостя"
-        : "Укажите от 1 до 300 гостей";
+  if (portions) {
+    const valid = $("#people").validity.valid;
+    $("#portionHelp").textContent = plan.manual
+      ? "Вы выбрали порции вручную. При смене числа гостей состав сохранится."
+      : "Для начала подобрали по одной порции на гостя. Количество можно изменить.";
+    $("#recalculate").hidden = !plan.manual;
+    $("#recalculate").disabled = !valid;
+    $("#banquetReview").disabled = !valid || !sum(amounts);
+    $("#estimate").textContent = valid
+      ? money(sum(amounts)) +
+        " · " +
+        money(Math.round(sum(amounts) / plan.people)) +
+        " на гостя"
+      : "Укажите от 1 до 300 гостей";
+  }
   all("[data-qty]").forEach((el) => {
     const key = el.dataset.qty,
       n = amounts[key] || 0,
-      name = menu.find((d) => d.file === key).name;
-    el.innerHTML = `${n ? '<button aria-label="Убрать ' + name + '" data-step="-1">' + icon("minus") + "</button>" + n : ""}<button aria-label="Добавить ${name}" data-step="1">${n ? "" : "Добавить "}${icon("plus")}</button>`;
+      d = menu.find((x) => x.file === key);
+    el.innerHTML = `${n ? '<button aria-label="Убрать ' + d.name + '" data-step="-1">' + icon("minus") + "</button>" + n : ""}${d.available ? '<button aria-label="Добавить ' + d.name + '" data-step="1">' + (n ? "" : "Добавить ") + icon("plus") + "</button>" : "Нет в наличии"}`;
   });
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-step]");
   if (!b) return;
   const key = b.parentElement.dataset.qty;
+  if (
+    +b.dataset.step > 0 &&
+    menu.find((d) => d.file === key).breakfast &&
+    morningConflict()
+  ) {
+    menuNotice.innerHTML =
+      'Завтраки подаём с 08:00 до 10:00. <a class="line" href="booking/">Изменить время</a><button aria-label="Закрыть">' +
+      icon("close") +
+      "</button>";
+    menuNotice.hidden = false;
+    menuNotice.querySelector("button").onclick = () =>
+      (menuNotice.hidden = true);
+    return;
+  }
   amounts[key] = Math.max(0, (amounts[key] || 0) + Number(b.dataset.step));
-  if (!portions) sessionStorage.setItem("vadud", JSON.stringify(cart));
+  if (portions) {
+    plan.manual = true;
+    write("-banquet", plan);
+  } else write("", cart);
   render();
   if (!e.detail)
     $(
       `[data-qty="${key}"] [data-step="${amounts[key] ? b.dataset.step : 1}"]`,
     )?.focus();
 });
+function cartMode() {
+  const hall = read("-mode", "hall") === "hall",
+    visit = read("-visit", null);
+  all("[data-mode]").forEach((x) =>
+    x.setAttribute("aria-pressed", (x.dataset.mode === "hall") === hall),
+  );
+  $("#method").textContent = hall
+    ? visit
+      ? visitText(visit)
+      : "Выберите день, время и стол в зале."
+    : "Выберите удобное время. Готовность заказа подтвердит администратор.";
+  $("#takeaway").hidden = hall || !sum(cart);
+  const note = $("#cartNote");
+  note.hidden = true;
+  if (hall) {
+    if (hasMorning(cart) && morningConflict()) {
+      note.hidden = false;
+      note.textContent =
+        "Для завтрака выберите время с 08:00 до 10:00 или уберите утренние блюда.";
+    }
+    $("#confirm").innerHTML =
+      '<a class="cta" href="booking/">' +
+      (visit ? "К бронированию" : "Выбрать стол") +
+      " " +
+      icon("outward") +
+      "</a>";
+    return;
+  }
+  const date = $("#takeDay"),
+    time = $("#takeTime");
+  date.min = inputDate(today());
+  if (!date.value)
+    date.value =
+      read("-pickupDay", "") >= date.min
+        ? read("-pickupDay")
+        : inputDate(today() + 86400000);
+  dateLabel(date);
+  if (date.validity.valid) write("-pickupDay", date.value);
+  const before = time.value || read("-pickup", "");
+  const slots = Array.from(
+    { length: hasMorning(cart) ? 4 : 30 },
+    (_, i) =>
+      String(8 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"),
+  ).filter((t) => Date.parse(date.value + "T" + t + ":00+03:00") > Date.now());
+  time.replaceChildren(...slots.map((t) => new Option(t, t)));
+  if (slots.includes(before)) time.value = before;
+  if (!slots.length || hasMorning(cart)) {
+    note.hidden = false;
+    note.textContent = !slots.length
+      ? "Выберите другой день. На эту дату время вышло."
+      : "В заказе есть завтраки. Выдача с 08:00 до 10:00.";
+  }
+  $("#confirm").innerHTML =
+    '<button class="cta" type="button">Проверить заказ ' +
+    icon("outward") +
+    "</button>";
+  $("#confirm button").disabled = !slots.length;
+  $("#confirm button").onclick = () => {
+    if (!date.reportValidity() || !time.value) return;
+    review({
+      kind: "Самовывоз",
+      items: cart,
+      details: dateText(date.valueAsNumber) + ", " + time.value,
+      day: date.valueAsNumber,
+      time: time.value,
+    });
+  };
+  date.onchange = cartMode;
+  time.onchange = () => write("-pickup", time.value);
+}
 all("[data-mode]").forEach(
   (b) =>
     (b.onclick = () => {
-      const hall = b.dataset.mode === "hall";
-      all("[data-mode]").forEach((x) =>
-        x.setAttribute("aria-pressed", x === b),
-      );
-      $("#method").textContent = hall
-        ? "Подберите место и согласуйте заказ с администратором по телефону."
-        : "Уточните время самовывоза и наличие блюд по телефону.";
-      $("#confirm").innerHTML = hall
-        ? '<a class="cta" href="booking/">Выбрать стол ' +
-          icon("outward") +
-          "</a>"
-        : '<a class="cta" href="tel:+79870679090">Позвонить в чайхону ' +
-          icon("outward") +
-          "</a>";
+      write("-mode", b.dataset.mode);
+      cartMode();
     }),
 );
-$("[data-mode]")?.click();
 render();
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) {
-    Object.assign(cart, JSON.parse(sessionStorage.getItem("vadud") || "{}"));
+    Object.assign(cart, read(""));
     render();
+    menuNotice.hidden = true;
   }
 });
 if ($(".hero")) {

@@ -1,5 +1,14 @@
 import { icon } from "./icons.js";
-import menu from "./menu.js";
+import {
+  read,
+  write,
+  review,
+  today,
+  hasMorning,
+  breakfast,
+  sum,
+  visitText,
+} from "./order.js?v=5";
 const $ = (s) => document.querySelector(s);
 const zones = [...document.querySelectorAll(".zones button")];
 const tables = [2, 4, 6, 4, 6, 8, 2, 4, 12];
@@ -9,12 +18,6 @@ const party = $("#party"),
   picker = $("#picker"),
   options = $("#options");
 const dayMs = 86400000;
-const today = () =>
-  Date.parse(
-    new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(
-      new Date(),
-    ),
-  );
 const format = (day, opts) =>
   new Date(day).toLocaleDateString("ru-RU", { timeZone: "UTC", ...opts });
 const short = (d) =>
@@ -25,13 +28,21 @@ const times = Array.from(
     String(8 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"),
 );
 const future = (d, t) => d + (times.indexOf(t) + 10) * 1800000 > Date.now();
-let day = today() + dayMs,
-  time = "19:00",
-  month,
-  zone =
-    { window: 1, vip: 2 }[new URLSearchParams(location.search).get("zone")] ||
-    0;
-let selected = -1;
+let day, time, month, zone, selected;
+function restore(useLink = false) {
+  const saved = read("-visit");
+  day = saved.day || today() + dayMs;
+  time = saved.time || (hasMorning(read("")) ? "09:00" : "19:00");
+  const requested = useLink
+    ? { window: 1, vip: 2 }[new URLSearchParams(location.search).get("zone")]
+    : undefined;
+  zone = requested ?? saved.zone ?? 0;
+  selected = saved.selected ?? -1;
+  party.value = saved.count || 2;
+  party.disabled = false;
+  write("-mode", "hall");
+  render();
+}
 function table(n, i) {
   const round = n === 2 || n === 4;
   const w = n === 12 ? 81 : n === 8 ? 64 : n === 6 ? 56 : 44;
@@ -67,11 +78,23 @@ function render() {
     b.setAttribute("aria-pressed", selected === i);
   });
   const cart = JSON.parse(sessionStorage.getItem("vadud") || "{}");
-  const cost = menu.reduce((v, d) => v + d.price * (cart[d.file] || 0), 0);
+  const cost = sum(cart);
   const seat =
     selected < 0
       ? "Размещение по телефону"
       : title(selected) + (zone === 1 ? " у окна" : "");
+  write("-visit", {
+    count,
+    day,
+    time,
+    selected,
+    zone,
+    place:
+      selected < 0 ? zones[zone].textContent + " · уточнить рассадку" : seat,
+  });
+  const conflict = hasMorning(cart) && !breakfast(time);
+  $("#morningAlert").hidden = !conflict;
+  $("#checkVisit").disabled = conflict;
   $("#choice").textContent =
     selected < 0
       ? "В этой зоне нет стола на всю компанию. Уточните рассадку у администратора."
@@ -175,8 +198,27 @@ picker.onclick = (e) => {
   if (e.target === picker && e.clientY < picker.getBoundingClientRect().top)
     picker.close();
 };
-window.addEventListener("pageshow", render);
+$("#setMorning").onclick = () => {
+  if (!future(day, "09:00")) day = today() + dayMs;
+  time = "09:00";
+  render();
+};
+$("#checkVisit").onclick = () => {
+  render();
+  if ($("#checkVisit").disabled) return;
+  const v = read("-visit");
+  review({
+    kind: "Бронирование",
+    details: visitText(v),
+    items: read(""),
+    day,
+    time,
+  });
+};
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) restore();
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) render();
 });
-render();
+restore(true);

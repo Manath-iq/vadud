@@ -172,7 +172,7 @@ h2 {
   letter-spacing: -0.05em;
   text-transform: uppercase;
 }
-h1 {
+.brand h1 {
   font-size: clamp(95px, 11vw, 230px);
   font-weight: 680;
   line-height: 1;
@@ -425,7 +425,7 @@ output,
   background: linear-gradient(90deg, #120907f7, transparent 99%);
   z-index: -1;
 }
-.poster h2 {
+.poster :is(h1, h2) {
   margin-top: 0.4em;
 }
 #breakfast {
@@ -599,7 +599,7 @@ dialog[open] {
     grid-row: 2;
     grid-column: 1/-1;
   }
-  h1 {
+  .brand h1 {
     font-size: clamp(90px, 24vw, 140px);
   }
   .herofoot {
@@ -732,6 +732,7 @@ dialog[open] {
   }
 }
 @media (max-width: 410px) {
+  h1,
   h2 {
     font-size: 14vw;
   }
@@ -791,11 +792,10 @@ dialog[open] {
     justify-self: center;
   }
 }
-@view-transition {
-  navigation: auto;
-}
-::view-transition-new(root) {
-  animation: enter 0.48s both;
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(.hero)) main {
+    animation: enter 0.32s ease-out;
+  }
 }
 @keyframes enter {
   from {
@@ -1005,7 +1005,7 @@ dialog.viewer {
   font: italic 6vw Georgia;
   color: var(--gold);
 }
-.ratings h2 {
+.ratings :is(h1, h2) {
   margin-top: 20px;
 }
 .more {
@@ -1027,7 +1027,7 @@ blockquote a {
 .banner {
   min-height: clamp(430px, 62vh, 870px);
 }
-.banner h2 {
+.banner :is(h1, h2) {
   margin-top: 0.22em;
 }
 .banner .cta,
@@ -1084,7 +1084,7 @@ blockquote a {
 .detail > div {
   padding-right: var(--pad);
 }
-.detail h2 {
+.detail :is(h1, h2) {
   font-size: clamp(40px, 5vw, 112px);
   margin: 38px 0;
 }
@@ -1125,12 +1125,7 @@ blockquote a {
   white-space: nowrap;
   color: var(--gold);
 }
-.map iframe {
-  width: 100%;
-  height: 54vh;
-  border: 0;
-  margin-bottom: 20px;
-}
+
 .plan {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1267,7 +1262,7 @@ blockquote a {
   .detail > div {
     padding: 0 var(--pad) 34px;
   }
-  .detail h2 {
+  .detail :is(h1, h2) {
     margin: 20px 0;
   }
   .food {
@@ -1299,8 +1294,8 @@ blockquote a {
   .basket > div {
     min-width: 0;
   }
-  .banner h2,
-  .poster h2,
+  .banner :is(h1, h2),
+  .poster :is(h1, h2),
   .heading {
     font-size: min(13vw, 68px);
   }
@@ -1440,5 +1435,236 @@ blockquote a {
   }
   html {
     scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.foodmeta,
+.map div,
+#takeaway {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+}
+.foodmeta {
+  color: #eac18a;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+.detail .portion,
+#portionHelp,
+.notice {
+  font-size: 15px;
+  color: #dacbb7;
+}
+.map {
+  background: #12352c;
+}
+.map p {
+  margin: 24px 0;
+}
+#takeaway label {
+  min-width: 0;
+  flex: 1;
+}
+#takeaway input,
+#takeaway select,
+#eventDay {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+#eventDay {
+  margin-bottom: 20px;
+}
+#takeaway input::-webkit-date-and-time-value,
+#eventDay::-webkit-date-and-time-value {
+  text-align: left;
+}
+#takeaway[hidden],
+#review [hidden],
+[hidden].toast,
+.notice[hidden] {
+  display: none;
+}
+#review {
+  background: #1b1410;
+  width: min(510px, 100%);
+  height: max-content;
+  max-height: 92dvh;
+  margin: auto;
+  border-radius: 20px;
+  padding: 24px;
+  overflow: auto;
+  display: none;
+}
+#review[open] {
+  display: block;
+}
+#review .row {
+  margin-bottom: 20px;
+}
+#review h3 {
+  margin: 0;
+  font: 500 clamp(23px, 6vw, 32px)/1.2 Oswald;
+  text-transform: uppercase;
+}
+#review .close {
+  flex: none;
+  border: 0;
+}
+#orderSummary,
+#resultText {
+  background: #14362f;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 12px 0 18px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  font-size: 15px;
+}
+#review label {
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+#review input,
+#review textarea {
+  border: 1px solid #665645;
+  padding: 12px;
+  font: 16px Arial;
+  color: var(--cream);
+  background: #100e0b;
+  border-radius: 9px;
+  resize: vertical;
+  width: 100%;
+}
+#review .cta {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 9px;
+}
+#review .line {
+  margin: 6px 14px 6px 0;
+}
+#formAlert {
+  color: #ffb599;
+}
+#review .notice,
+#cartNote,
+#morningAlert {
+  color: #ffd796;
+}
+#morningAlert {
+  padding: 10px var(--pad) 24px;
+}
+.toast {
+  position: fixed;
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f4dfbd;
+  color: #271a11;
+  z-index: 7;
+  width: min(440px, 92%);
+  border-radius: 14px;
+  padding: 18px 48px 18px 18px;
+  box-shadow: 0 6px 24px #0006;
+}
+.toast button {
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  width: 42px;
+  height: 42px;
+  text-align: center;
+}
+.toast a:hover,
+.toast button:hover {
+  color: #823717;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#confirm .cta,
+.banquet .cta {
+  max-width: 100%;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  #review {
+    padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+  }
+  #takeaway label {
+    flex: 1 1 124px;
+  }
+  .food {
+    flex-wrap: wrap;
+  }
+  .food a {
+    flex: 1;
+    min-width: 140px;
+  }
+  .detail .item {
+    flex-wrap: wrap;
+  }
+  .map h2 {
+    font-size: 12vw;
+  }
+  .basket .tabs {
+    gap: 16px;
+  }
+}
+
+.date-display {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #fff5;
+  height: 53px;
+  padding: 0 12px;
+  background: #1a110e;
+  font-size: 16px;
+  gap: 4px;
+}
+.date-display input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0 !important;
+}
+.date-display input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.date-display:focus-within {
+  outline: 2px solid var(--gold);
+}
+.date-display .icon {
+  color: var(--gold);
+  flex: none;
+}
+.banquet .date-display {
+  margin-bottom: 20px;
+}
+#takeaway label {
+  flex-basis: 160px;
+}
+@media (max-width: 420px) {
+  .callbar {
+    flex-wrap: wrap;
+  }
+  .callbar #checkVisit {
+    padding-inline: 13px;
+    font-size: 14px;
   }
 }

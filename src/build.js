@@ -37,6 +37,17 @@ const yandex =
   "https://yandex.ru/maps/org/chaykhona_vadud/182301792920/reviews/";
 const gis = "https://2gis.ru/nizhnekamsk/firm/70000001080351404/tab/reviews";
 const reviews = `<section class="ratings"><div><small>Хорошее место · 2026</small><h2>Гости <em>о нас</em></h2></div><a href="${yandex}"><strong>5,0</strong>Яндекс Карты ↗</a><a href="${gis}"><strong>4,8</strong>2ГИС ↗</a></section>`;
+const reviewDialog = `<dialog id="review" aria-labelledby="reviewTitle">
+<div class="row"><h3 id="reviewTitle">Проверить заявку</h3><button class="close" aria-label="Закрыть">×</button></div>
+<form autocomplete="off">
+<p id="orderSummary"></p>
+<label>Имя<input id="guestName" required maxlength="60" placeholder="Как к вам обращаться"></label>
+<label>Телефон<input id="guestPhone" type="tel" required maxlength="24" placeholder="+7 900 000-00-00"></label>
+<label>Пожелания<textarea id="notes" rows="2" maxlength="400" placeholder="Например, нужен детский стульчик"></textarea></label>
+<p class="notice">Заявка останется на этом экране. Для подтверждения позвоните в чайхону.</p>
+<p role="alert" id="formAlert"></p><button class="cta" type="submit">Составить заявку ↗</button>
+</form>
+<div id="localResult" hidden><p class="notice">Заявка не отправлена. Позвоните в «Вадуд», чтобы согласовать детали.</p><p id="resultText"></p><button id="copyOrder" class="line">Скопировать заявку</button> <button class="line" id="editOrder">Изменить</button>${phone}</div></dialog>`;
 function page(path, content, title) {
   const depth = path ? path.split("/").length : 0;
   const head = extract("<!doctype", "<body>")
@@ -46,6 +57,9 @@ function page(path, content, title) {
       `<title>${title || pages.find((p) => p[0] === path)?.[1]} · `,
     );
   if (path) mkdirSync(path, { recursive: true });
+  if (path && !content.includes("<h1"))
+    content = content.replace(/<h2(.*?)>(.*?)<\/h2>/s, "<h1$1>$2</h1>");
+  if (["booking", "cart", "banquets"].includes(path)) content += reviewDialog;
   const html =
     (path === "booking"
       ? head
@@ -66,7 +80,11 @@ function page(path, content, title) {
   };
   writeFileSync(
     (path ? path + "/" : "") + "index.html",
-    html.replace(/[↗↓↑←→×]/g, (symbol) => icon(symbols[symbol])),
+    html
+      .replace(/(app.js|style.css)\?v=\d/g, "$1?v=5")
+      .replace("booking.js", "booking.js?v=5")
+      .replace("booking.css", "booking.css?v=5")
+      .replace(/[↗↓↑←→×]/g, (symbol) => icon(symbols[symbol])),
   );
 }
 const banner = (file, kicker, title, desc = "", cta = "") =>
@@ -125,7 +143,7 @@ const family = split(
   link("family/", "Детям"),
   "reverse",
 );
-const intro = `<section id="hall" class="intro"><small>Нижнекамск · проспект Мира, 61Г</small><p>Здесь ломают ${pic("morning")} лепёшку руками, делят плов ${pic("plov")} на всех и подливают <em>чай</em> ${pic("tea")} друг другу.</p>${link("about/", "О чайхоне")}</section>`;
+const intro = `<section id="hall" class="intro"><small>Нижнекамск · проспект Мира, 61Г</small><p>Здесь ломают ${pic("bread")} лепёшку руками, делят плов ${pic("plov")} на всех и подливают <em>чай</em> ${pic("tea")} друг другу.</p>${link("about/", "О чайхоне")}</section>`;
 const halls = split(
   "hall",
   "Наши залы",
@@ -152,6 +170,9 @@ const photos = [
   ["family", "Семейный обед"],
   ["spread", "Дастархан"],
   ["morning", "Завтрак"],
+  ["bread", "Лепёшка"],
+  ["grill", "С мангала"],
+  ["dessert", "Утро в чайхоне"],
 ];
 page(
   "",
@@ -164,15 +185,17 @@ page(
     events +
     family +
     morning +
-    `<section class="album"><div class="row"><h2>Вадуд <em>в кадре</em></h2>${link("gallery/", "Галерея")}</div>${gallery(photos.slice(1, 4))}</section>` +
+    `<section class="album"><div class="row"><h2>Вадуд <em>в кадре</em></h2>${link("gallery/", "Галерея")}</div>${gallery(photos.slice(-3))}</section>` +
     reviews +
     link("reviews/", "Что пишут гости").replace(
       'class="line"',
       'class="line more"',
     ),
 );
+const meta = (d) =>
+  `<div class="foodmeta"><span>≈ ${d.grams} г</span><span>${!d.available ? "Нет в наличии" : d.breakfast ? "Завтрак · 08:00–10:00" : "Основное меню"}</span></div>`;
 const grid = (list) =>
-  `<div class="catalog">${list.map((d) => `<article data-group="${d.breakfast ? "morning" : "main"}"><a href="menu/${d.file}/">${pic(d.file, d.name)}<h3>${d.name}</h3></a><div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div></article>`).join("")}</div>`;
+  `<div class="catalog">${list.map((d) => `<article data-group="${d.breakfast ? "morning" : "main"}"><a href="menu/${d.file}/">${pic(d.file, d.name)}<h3>${d.name}</h3></a>${meta(d)}<div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div></article>`).join("")}</div>`;
 page(
   "menu",
   banner("spread", "Халяль · Нижнекамск", "Кухня <em>Вадуда</em>") +
@@ -190,7 +213,7 @@ const descriptions = [
 menu.forEach((d, i) =>
   page(
     "menu/" + d.file,
-    `<section class="detail">${pic(d.file, d.name, false)}<div>${link("menu/", "Меню")}<h2>${d.name}</h2><p>${descriptions[i]}</p>${d.breakfast ? "<p>С 08:00 до 10:00</p>" : ""}<div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div>${link("cart/", "Перейти в корзину")}</div></section><h2 class="heading">Ещё <em>к столу</em></h2>` +
+    `<section class="detail">${pic(d.file, d.name, false)}<div>${link("menu/", "Меню")}<h2>${d.name}</h2><p>${descriptions[i]}</p>${meta(d)}<p class="portion">Вес указан по меню доставки. В зале порция может отличаться. Наличие уточните при звонке.</p><div class="item"><span>${d.price} ₽</span><div data-qty="${d.file}"></div></div>${link("cart/", "Перейти в корзину")}</div></section><h2 class="heading">Ещё <em>к столу</em></h2>` +
       grid(
         menu.filter((x) => x !== d && x.breakfast === d.breakfast).slice(0, 2),
       ),
@@ -200,7 +223,7 @@ menu.forEach((d, i) =>
 page(
   "breakfast",
   banner(
-    "morning",
+    "dessert",
     "Ежедневно · 08:00 — 10:00",
     "Доброе<br><em>утро</em>",
     "Начните утро у панорамного окна с горячего завтрака и чашки чая.",
@@ -273,7 +296,10 @@ page(
   "gallery",
   '<h2 class="heading">Вадуд <em>в кадре</em></h2>' +
     gallery(photos) +
-    bookLink,
+    link("booking/", "Выбрать стол").replace(
+      'class="line"',
+      'class="line more"',
+    ),
 );
 page(
   "reviews",
@@ -290,7 +316,7 @@ page(
     "Остановка «Молодёжная», рядом с Рамус Моллом. У чайхоны есть парковка.",
     phone,
   ) +
-    `<section class="map"><iframe loading="lazy" title="Вадуд на карте Нижнекамска" src="https://yandex.ru/map-widget/v1/?mode=search&oid=182301792920&ol=biz&z=17"></iframe>${link("https://2gis.ru/nizhnekamsk/firm/70000001080351404", "Посмотреть вход в 2ГИС")}</section>`,
+    `<section class="map"><h2>Как <em>добраться</em></h2><p>Нижнекамск, проспект Мира, 61Г</p><div>${link("https://yandex.ru/maps/org/chaykhona_vadud/182301792920/", "Открыть Яндекс Карты")}${link("https://2gis.ru/nizhnekamsk/firm/70000001080351404", "Посмотреть вход в 2ГИС")}</div></section>`,
 );
 const calendar =
   '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
@@ -305,20 +331,21 @@ page(
 <div class="res-title"><h1>Ваш <em>стол</em></h1><p>Схема зала условная. Бронь подтвердит администратор по телефону.</p></div>
 <div class="preferences">
 <div class="pickers">${picker("day", "Дата", calendar)}${picker("hour", "Время", clock)}</div>
-<div class="party"><label for="party">Гостей</label><button aria-label="На одного меньше">${icon("minus")}</button><input id="party" inputmode="numeric" value="2" maxlength="3"><button aria-label="На одного больше">${icon("plus")}</button></div>
+<div class="party"><label for="party">Гостей</label><button aria-label="На одного меньше">${icon("minus")}</button><input id="party" disabled inputmode="numeric" value="2" maxlength="3"><button aria-label="На одного больше">${icon("plus")}</button></div>
 <div class="zones" aria-label="Расположение стола" role="group"><button>Основной зал</button><button>У окна</button><button>VIP-зал</button></div>
 </div>
 <div class="room"><div class="windows">Панорамные окна</div><div class="tables" role="group" aria-label="Условная схема зала"></div>
 <div class="key"><span>Выбран</span><span>Подходит</span><span>Мало мест</span></div></div>
 <div class="res-bottom"><div id="choice" aria-live="polite"></div>${link("menu/", "Подобрать блюда")}</div>
 </section>
-<div class="callbar"><div id="visit"></div><a href="tel:+79870679090">Позвонить ↗</a></div>
+<div id="morningAlert" class="notice" hidden>Завтраки подаём с 08:00 до 10:00. <button class="line" id="setMorning">Выбрать утро</button> или <a class="line" href="cart/">изменить заказ</a></div>
+<div class="callbar"><div id="visit"></div><button id="checkVisit">Продолжить ↗</button></div>
 <dialog id="picker" aria-labelledby="pickTitle"><div class="row"><h3 id="pickTitle"></h3><button class="close" aria-label="Закрыть">×</button></div><div id="options"></div></dialog>` +
     gallery([photos[0], photos[3], photos[5]]),
 );
 page(
   "cart",
-  `<h2 class="heading">Ваш <em>заказ</em></h2><section class="basket"><div id="basket"></div><div><div class="tabs"><button data-mode="hall" aria-pressed="true">К столику</button><button data-mode="take">С собой</button></div><h3 id="cost"></h3><p id="method"></p><div id="confirm"></div>${link("menu/", "Вернуться в меню")}</div></section>`,
+  `<h2 class="heading">Ваш <em>заказ</em></h2><section class="basket"><div id="basket"></div><div><div class="tabs"><button data-mode="hall" aria-pressed="true">К столику</button><button data-mode="take">С собой</button></div><h3 id="cost"></h3><p id="method"></p><div id="takeaway" hidden><label>Дата самовывоза<input type="date" id="takeDay" required></label><label>Время<select id="takeTime"></select></label></div><p id="cartNote" class="notice" hidden></p><div id="confirm"></div>${link("menu/", "Вернуться в меню")}</div></section>`,
 );
 page(
   "banquets",
@@ -328,6 +355,6 @@ page(
     "Семейные<br><em>праздники</em>",
     "Выберите повод и составьте меню для своей компании.",
   ) +
-    `<section class="basket banquet"><div><h2>На <em>всех</em></h2><p>Предварительный расчёт блюд по меню. Напитки, аренда и обслуживание в сумму не входят.</p><label>Повод<select id="event"><option>День рождения</option><option>Семейный праздник</option><option>Корпоратив</option><option>Поминальный обед</option></select></label><p id="advice"></p><label>Гостей<input type="number" id="people" min="1" max="300" value="12"></label></div><div><div id="portions"></div><h3 id="estimate" aria-live="polite"></h3>${phone}</div></section>` +
+    `<section class="basket banquet"><div><h2>На <em>всех</em></h2><p>Предварительный расчёт блюд по меню. Напитки, аренда и обслуживание в сумму не входят.</p><label>Дата мероприятия<input type="date" required id="eventDay"></label><label>Повод<select id="event"><option>День рождения</option><option>Семейный праздник</option><option>Корпоратив</option><option>Поминальный обед</option></select></label><p id="advice"></p><label>Гостей<input type="number" id="people" min="1" max="300" value="12"></label></div><div><div id="portions"></div><p id="portionHelp"></p><button id="recalculate" class="line">Подобрать порции заново</button><h3 id="estimate" aria-live="polite"></h3><button id="banquetReview" class="cta">Обсудить банкет ↗</button></div></section>` +
     halls,
 );
