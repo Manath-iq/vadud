@@ -1,0 +1,456 @@
+.dock {
+  display: none;
+}
+body {
+  background: #100e0b;
+}
+.reservation {
+  max-width: 1280px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 26px 6%;
+  padding: 5vw var(--pad);
+  align-items: start;
+}
+.res-title h1 {
+  font-size: clamp(54px, 6vw, 104px);
+  font-weight: 500;
+  line-height: 1.13;
+}
+.res-title p {
+  margin: 14px 0 0;
+  color: #d2c3ad;
+  max-width: 340px;
+}
+.preferences,
+.res-bottom {
+  grid-column: 1;
+  min-width: 0;
+}
+.pickers,
+.zones {
+  display: flex;
+  gap: 10px;
+}
+.pickers button,
+.party {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #554436;
+  border-radius: 12px;
+  background: #201b16;
+}
+.pickers button {
+  flex: 1;
+  padding: 13px 15px;
+  min-width: 0;
+}
+.pickers button span {
+  font-size: 13px;
+  color: #cdbba6;
+}
+.pickers strong {
+  display: block;
+  color: var(--cream);
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pickers .icon {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.pickers .icon:last-child {
+  width: 15px;
+  margin-left: auto;
+  stroke: #d6b48b;
+}
+.party {
+  margin: 12px 0 22px;
+  padding: 4px 6px 4px 16px;
+  gap: 0;
+}
+.party label {
+  margin-right: auto;
+}
+.party button,
+.party input {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  text-align: center;
+  border: 0;
+  color: var(--cream);
+  font: 500 18px Arial;
+}
+.party button {
+  color: var(--gold);
+}
+.party button:disabled,
+#picker button:disabled {
+  opacity: 0.3;
+}
+.zones {
+  gap: 0;
+  border-bottom: 1px solid #45392d;
+}
+.zones button {
+  flex: auto;
+  text-align: center;
+  padding: 12px 5px 13px;
+  border-bottom: 2px solid transparent;
+  color: #c3b39f;
+  font-size: 15px;
+}
+.zones [aria-pressed="true"] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.room {
+  grid-area: 1/2/4/3;
+  background: radial-gradient(ellipse at top, #193a34, #10201d);
+  padding: 24px;
+  border: 1px solid #405249;
+  border-radius: 18px;
+}
+.windows {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  color: #c3d6c9;
+}
+.windows:before,
+.windows:after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  border-block: 1px solid #75998a;
+}
+.tables {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 5%;
+  padding: 24px 0;
+}
+.tables button {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: 4px;
+  color: #d6c3a9;
+  font-size: 13px;
+}
+.tables svg {
+  display: block;
+  width: 100%;
+  max-width: 130px;
+  overflow: visible;
+}
+.tables g {
+  fill: #63766b;
+}
+.tables svg > rect {
+  fill: #243c34;
+  stroke: #a79c81;
+  stroke-width: 1.2;
+}
+.tables text {
+  font: 500 15px Arial;
+  fill: var(--cream);
+}
+.tables [aria-pressed="true"] {
+  color: var(--gold);
+}
+.tables [aria-pressed="true"] g {
+  fill: #c48648;
+}
+.tables [aria-pressed="true"] svg > rect {
+  fill: var(--gold);
+  stroke: #ffe0a0;
+}
+.tables [aria-pressed="true"] text {
+  fill: #25150c;
+  font-weight: 700;
+}
+.tables button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.tables [data-index="8"] {
+  outline: 1px dashed #ffffff30;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.key {
+  border-top: 1px solid #ffffff24;
+  padding-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 6%;
+  font-size: 12px;
+  color: #e3ddcf;
+}
+.key span:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.key span:nth-child(2):before {
+  background: #779487;
+}
+.key span:last-child:before {
+  background: #42504a;
+}
+.res-bottom a {
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: 15px;
+}
+.callbar {
+  padding: 14px var(--pad);
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #564431;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: static;
+  bottom: 0;
+  background: #17130f;
+  z-index: 6;
+  gap: 10px;
+}
+.callbar span {
+  display: block;
+  font-size: 13px;
+  color: #c7bba9;
+}
+.callbar a {
+  background: var(--gold);
+  border-radius: 10px;
+  padding: 15px 25px;
+  color: #1b1308;
+  white-space: nowrap;
+  font-weight: bold;
+}
+#picker {
+  width: min(440px, 100%);
+  height: fit-content;
+  max-height: 90dvh;
+  margin: auto;
+  background: #201a15;
+  color: var(--cream);
+  padding: 20px;
+  border-radius: 20px;
+  overflow: auto;
+}
+#picker h3 {
+  margin: 0;
+  font: 500 24px Oswald;
+  text-transform: uppercase;
+}
+#picker .close {
+  border: none;
+}
+#picker .row {
+  margin-bottom: 14px;
+}
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-transform: capitalize;
+  margin-bottom: 12px;
+}
+#picker button {
+  min-height: 44px;
+  border-radius: 8px;
+  text-align: center;
+}
+.month button {
+  width: 44px;
+}
+.dates,
+.times {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.dates span {
+  text-align: center;
+  color: #c7bba9;
+  font-size: 13px;
+}
+.times {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.times button {
+  background: #332920;
+}
+#picker [aria-pressed="true"] {
+  background: var(--gold);
+  color: #110f0d;
+}
+@media (max-width: 850px) {
+  .reservation {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    max-width: 580px;
+    padding: 0 18px 22px;
+  }
+  .res-title {
+    padding: 18px;
+    margin: 0 -18px 2px;
+    background:
+      linear-gradient(90deg, #100e0b 2%, #100e0bcf 42%, #100e0b22),
+      url(assets/window.webp) center 58% / cover;
+  }
+  .res-title h1 {
+    font-size: 46px;
+  }
+  .res-title p {
+    font-size: 14px;
+    max-width: 240px;
+    line-height: 1.35;
+    margin-top: 8px;
+    color: #f5ebdc;
+  }
+  .pickers button {
+    padding: 10px;
+    gap: 8px;
+  }
+  .pickers strong {
+    font-size: 16px;
+  }
+  .pickers .icon {
+    width: 19px;
+  }
+  .party {
+    margin: 10px 0 4px;
+  }
+  .room {
+    padding: 16px 12px;
+  }
+  .tables {
+    gap: 10px 4%;
+    padding: 12px 0;
+  }
+  .tables button {
+    gap: 0;
+    font-size: 12px;
+  }
+  .tables svg {
+    max-width: 98px;
+  }
+  .key {
+    font-size: 11px;
+    gap: 5%;
+    padding-top: 12px;
+  }
+  .res-bottom {
+    font-size: 15px;
+  }
+  .res-bottom a {
+    margin-top: 6px;
+  }
+  .callbar {
+    position: static;
+    padding-inline: 18px;
+  }
+  .callbar a {
+    padding: 14px 18px;
+    font-size: 15px;
+  }
+
+  footer {
+    padding-bottom: 40px;
+  }
+  #picker {
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 370px) {
+  .pickers button {
+    padding: 8px 7px;
+    gap: 5px;
+  }
+  .pickers .icon:last-child {
+    display: none;
+  }
+  .pickers strong,
+  .zones button,
+  .callbar {
+    font-size: 14px;
+  }
+  .callbar a {
+    padding: 14px 10px;
+    font-size: 14px;
+  }
+  .callbar span {
+    font-size: 11px;
+  }
+  .key {
+    gap: 3%;
+  }
+}
+
+#picker {
+  inset: auto 0 0;
+  height: max-content;
+}
+@media (min-width: 851px) {
+  #picker {
+    inset: 0;
+  }
+}
+@media (max-width: 850px) {
+  .bar {
+    position: relative;
+  }
+  .reservation {
+    gap: 12px;
+  }
+  .res-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .res-bottom a {
+    margin: 0;
+  }
+  .res-bottom,
+  .res-bottom a {
+    font-size: 14px;
+  }
+  .tables button {
+    scroll-margin-block: 80px;
+  }
+}

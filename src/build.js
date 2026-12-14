@@ -47,7 +47,14 @@ function page(path, content, title) {
     );
   if (path) mkdirSync(path, { recursive: true });
   const html =
-    head +
+    (path === "booking"
+      ? head
+          .replace("app.js?v=3", "app.js?v=4")
+          .replace(
+            "</head>",
+            '<link rel="stylesheet" href="booking.css"><script type="module" src="booking.js"></script></head>',
+          )
+      : head) +
     `<body>${path ? bar : bar.replace('class="bar"', 'class="bar floating" inert')}<main>${content}</main>${footer}${nav}<dialog class="viewer"><button class="close" aria-label="Закрыть">×</button><img alt=""><button aria-label="Назад">←</button><button aria-label="Вперёд">→</button></dialog></body></html>`;
   const symbols = {
     "↗": "outward",
@@ -285,13 +292,28 @@ page(
   ) +
     `<section class="map"><iframe loading="lazy" title="Вадуд на карте Нижнекамска" src="https://yandex.ru/map-widget/v1/?mode=search&oid=182301792920&ol=biz&z=17"></iframe>${link("https://2gis.ru/nizhnekamsk/firm/70000001080351404", "Посмотреть вход в 2ГИС")}</section>`,
 );
-const fields = extract('<div class="fields">', '<output id="summary">').replace(
-  "<option>VIP-зал",
-  "<option>У окна</option><option>VIP-зал",
-);
+const calendar =
+  '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+const clock =
+  '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+const picker = (id, label, mark) =>
+  `<button id="${id}" aria-haspopup="dialog">${mark}<span>${label}<strong></strong></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`;
 page(
   "booking",
-  `<section id="book"><div><small>Планирование визита</small><h2>Ваш <em>стол</em></h2><p>Выберите удобное место на условной схеме. Наличие столов и бронь подтвердит администратор по телефону.</p>${fields}<output id="summary"></output></div></div><div class="seating"><small>Панорамные окна</small><div class="plan"></div><div id="seat"></div></div></section><div class="actions">${link("menu/", "Подобрать блюда")}${phone}</div>` +
+  `
+<section class="reservation">
+<div class="res-title"><h1>Ваш <em>стол</em></h1><p>Схема зала условная. Бронь подтвердит администратор по телефону.</p></div>
+<div class="preferences">
+<div class="pickers">${picker("day", "Дата", calendar)}${picker("hour", "Время", clock)}</div>
+<div class="party"><label for="party">Гостей</label><button aria-label="На одного меньше">${icon("minus")}</button><input id="party" inputmode="numeric" value="2" maxlength="3"><button aria-label="На одного больше">${icon("plus")}</button></div>
+<div class="zones" aria-label="Расположение стола" role="group"><button>Основной зал</button><button>У окна</button><button>VIP-зал</button></div>
+</div>
+<div class="room"><div class="windows">Панорамные окна</div><div class="tables" role="group" aria-label="Условная схема зала"></div>
+<div class="key"><span>Выбран</span><span>Подходит</span><span>Мало мест</span></div></div>
+<div class="res-bottom"><div id="choice" aria-live="polite"></div>${link("menu/", "Подобрать блюда")}</div>
+</section>
+<div class="callbar"><div id="visit"></div><a href="tel:+79870679090">Позвонить ↗</a></div>
+<dialog id="picker" aria-labelledby="pickTitle"><div class="row"><h3 id="pickTitle"></h3><button class="close" aria-label="Закрыть">×</button></div><div id="options"></div></dialog>` +
     gallery([photos[0], photos[3], photos[5]]),
 );
 page(
