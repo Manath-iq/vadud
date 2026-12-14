@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import menu from "./menu.js";
 const $ = (s) => document.querySelector(s);
 const all = (s) => document.querySelectorAll(s);
@@ -134,7 +135,7 @@ function render() {
     const key = el.dataset.qty,
       n = amounts[key] || 0,
       name = menu.find((d) => d.file === key).name;
-    el.innerHTML = `${n ? '<button aria-label="Убрать ' + name + '" data-step="-1">−</button>' + n : ""}<button aria-label="Добавить ${name}" data-step="1">${n ? "+" : "Добавить +"}</button>`;
+    el.innerHTML = `${n ? '<button aria-label="Убрать ' + name + '" data-step="-1">' + icon("minus") + "</button>" + n : ""}<button aria-label="Добавить ${name}" data-step="1">${n ? "" : "Добавить "}${icon("plus")}</button>`;
   });
 }
 document.addEventListener("click", (e) => {
@@ -160,8 +161,12 @@ all("[data-mode]").forEach(
         ? "Подберите место и согласуйте заказ с администратором по телефону."
         : "Уточните время самовывоза и наличие блюд по телефону.";
       $("#confirm").innerHTML = hall
-        ? '<a class="cta" href="booking/">Выбрать стол ↗</a>'
-        : '<a class="cta" href="tel:+79870679090">Позвонить в чайхону ↗</a>';
+        ? '<a class="cta" href="booking/">Выбрать стол ' +
+          icon("outward") +
+          "</a>"
+        : '<a class="cta" href="tel:+79870679090">Позвонить в чайхону ' +
+          icon("outward") +
+          "</a>";
     }),
 );
 $("[data-mode]")?.click();
@@ -196,7 +201,7 @@ if ($("#date")) {
     for (const o of time.options)
       o.disabled =
         Date.parse(date.value + "T" + o.value + ":00+03:00") <= Date.now();
-    if (time.selectedOptions[0]?.disabled)
+    if (!time.value || time.selectedOptions[0]?.disabled)
       time.value = [...time.options].find((o) => !o.disabled)?.value || "";
     const day = date.valueAsDate?.toLocaleDateString("ru-RU", {
       day: "numeric",
@@ -235,9 +240,12 @@ if ($("#date")) {
   ];
   function plan() {
     update();
-    const active = tables.findIndex(
-      ([, z, n]) => z === zone.selectedIndex && n >= +guests.value,
-    );
+    const previous = $('.plan [aria-pressed="true"]')?.dataset.index;
+    const fits = ([, z, n]) => z === zone.selectedIndex && n >= +guests.value;
+    const active =
+      previous !== undefined && fits(tables[previous])
+        ? Number(previous)
+        : tables.findIndex(fits);
     $(".plan").innerHTML = tables
       .map(
         ([, z, n], i) =>
@@ -283,13 +291,16 @@ if ($(".hero")) {
     (b, i) =>
       (b.onclick = async () => {
         frame = i;
-        all(".slides button").forEach((x) =>
-          x.setAttribute("aria-pressed", x === b),
-        );
+
         if (i) {
           const preload = new Image();
           preload.src = "assets/" + ["", "hall", "fire"][i] + ".webp";
-          await preload.decode();
+          try {
+            await preload.decode();
+          } catch {
+            if (i !== frame) return;
+            if (!preload.naturalWidth) return;
+          }
           if (i !== frame) return;
           alternate.src = preload.src;
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -301,6 +312,9 @@ if ($(".hero")) {
               { duration: 900, easing: "ease-out" },
             );
         }
+        all(".slides button").forEach((x) =>
+          x.setAttribute("aria-pressed", x === b),
+        );
         alternate.classList.toggle("active", !!i);
       }),
   );

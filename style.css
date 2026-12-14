@@ -94,6 +94,12 @@ header,
   flex-direction: column;
   justify-content: space-between;
 }
+.hero:after,
+.poster:after,
+.story:after,
+#book:before {
+  content: "";
+}
 .hero img,
 .poster img,
 .story img,
@@ -101,7 +107,6 @@ header,
 .poster:after,
 .story:after,
 #book:before {
-  content: "";
   position: absolute;
   inset: 0;
   width: 100%;
@@ -599,7 +604,7 @@ dialog[open] {
   }
   .herofoot {
     grid-template-columns: 1fr 1fr;
-    padding-bottom: 92px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
   .dock {
     display: flex;
@@ -1348,7 +1353,7 @@ blockquote a {
 }
 @media (max-width: 850px) {
   .slides {
-    bottom: 122px;
+    bottom: calc(122px + env(safe-area-inset-bottom, 0px));
   }
   .slides button {
     width: 26px;
@@ -1389,5 +1394,51 @@ blockquote a {
         clip-path: inset(0 round 99px);
       }
     }
+  }
+}
+
+.icon {
+  display: inline-block;
+  vertical-align: -0.13em;
+  flex: none;
+  pointer-events: none;
+}
+.line .icon,
+.cta .icon,
+.bar .icon {
+  margin-left: 0.15em;
+}
+.arrows .icon,
+.close .icon {
+  width: 0.85em;
+  height: 0.85em;
+}
+[data-qty] button {
+  min-width: 40px;
+  min-height: 42px;
+}
+.slides button {
+  min-height: 44px;
+}
+@media (max-width: 850px) {
+  .slides button {
+    width: 38px;
+  }
+}
+
+@media (max-width: 850px) {
+  header,
+  .bar,
+  .directory > div {
+    padding-top: max(22px, env(safe-area-inset-top, 0px));
+  }
+  .viewer .close {
+    top: max(22px, env(safe-area-inset-top, 0px));
+  }
+  .directory > div {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }

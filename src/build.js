@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import menu from "../menu.js";
 const base = readFileSync("src/base.txt", "utf8");
@@ -45,10 +46,20 @@ function page(path, content, title) {
       `<title>${title || pages.find((p) => p[0] === path)?.[1]} · `,
     );
   if (path) mkdirSync(path, { recursive: true });
+  const html =
+    head +
+    `<body>${path ? bar : bar.replace('class="bar"', 'class="bar floating" inert')}<main>${content}</main>${footer}${nav}<dialog class="viewer"><button class="close" aria-label="Закрыть">×</button><img alt=""><button aria-label="Назад">←</button><button aria-label="Вперёд">→</button></dialog></body></html>`;
+  const symbols = {
+    "↗": "outward",
+    "↓": "down",
+    "↑": "up",
+    "←": "left",
+    "→": "right",
+    "×": "close",
+  };
   writeFileSync(
     (path ? path + "/" : "") + "index.html",
-    head +
-      `<body>${path ? bar : bar.replace('class="bar"', 'class="bar floating" inert')}<main>${content}</main>${footer}${nav}<dialog class="viewer"><button class="close" aria-label="Закрыть">×</button><img alt=""><button aria-label="Назад">←</button><button aria-label="Вперёд">→</button></dialog></body></html>`,
+    html.replace(/[↗↓↑←→×]/g, (symbol) => icon(symbols[symbol])),
   );
 }
 const banner = (file, kicker, title, desc = "", cta = "") =>
