@@ -148,14 +148,14 @@
       <section class="split" id="breakfast">
         <img
           loading="lazy"
-          src="assets/morning.webp"
-          alt="Утренний стол с яичницей и чаем"
+          src="assets/bread.webp"
+          alt="Лепёшка к утреннему чаю"
         />
         <div class="copy">
           <small>Каждый день с 08:00 до 10:00</small>
           <h2>Доброе<br /><em>утро</em></h2>
           <p>
-            Шакшука к утреннему чаю или горячие сырники с ягодами и сметаной.
+            Завтраки каждый день с 08:00 до 10:00. Меню завтраков уточняйте у администратора.
           </p>
           <button class="line" data-menu="Завтраки">Меню завтраков ↗</button>
         </div>

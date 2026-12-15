@@ -324,7 +324,7 @@ body {
     margin: 0 -18px 2px;
     background:
       linear-gradient(90deg, #100e0b 2%, #100e0bcf 42%, #100e0b22),
-      url(assets/window.webp) center 58% / cover;
+      url(assets/hall.webp) center 58% / cover;
   }
   .res-title h1 {
     font-size: 46px;
@@ -453,4 +453,10 @@ body {
   .tables button {
     scroll-margin-block: 80px;
   }
+}
+
+/* Правки по ревью: без условной схемы столов, только выбор зала */
+.reservation {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
 }

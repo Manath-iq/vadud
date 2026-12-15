@@ -1,5 +1,5 @@
 import { icon } from "./icons.js";
-import menu from "./menu.js?v=5";
+import menu from "./menu.js?v=6";
 import {
   read,
   write,
@@ -12,7 +12,8 @@ import {
   breakfast,
   hasMorning,
   visitText,
-} from "./order.js?v=5";
+  label,
+} from "./order.js?v=6";
 const $ = (s) => document.querySelector(s);
 const all = (s) => document.querySelectorAll(s);
 const rail = $(".rail");
@@ -78,19 +79,36 @@ all(".switch button").forEach(
       );
     }),
 );
+const bar = $(".bar:not(.floating)");
+if (bar) {
+  const setBar = () =>
+    document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
+  setBar();
+  addEventListener("resize", setBar);
+}
+function filterMenu(b) {
+  all("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  all("[data-group]").forEach(
+    (x) =>
+      (x.hidden =
+        b.dataset.filter !== "all" && b.dataset.filter !== x.dataset.group),
+  );
+  b.scrollIntoView({ block: "nearest", inline: "center" });
+}
 all("[data-filter]").forEach(
   (b) =>
     (b.onclick = () => {
-      all("[data-filter]").forEach((x) =>
-        x.setAttribute("aria-pressed", x === b),
-      );
-      all("[data-group]").forEach(
-        (x) =>
-          (x.hidden =
-            b.dataset.filter !== "all" && b.dataset.filter !== x.dataset.group),
+      filterMenu(b);
+      history.replaceState(
+        null,
+        "",
+        location.pathname +
+          (b.dataset.filter === "all" ? "" : "#" + b.dataset.filter),
       );
     }),
 );
+const linked = location.hash && $(`[data-filter="${location.hash.slice(1)}"]`);
+if (linked) filterMenu(linked);
 function dateLabel(date) {
   if (!date.parentElement.classList.contains("date-display")) {
     const shell = document.createElement("span");
@@ -121,7 +139,20 @@ const plan = read("-banquet", {
 });
 const amounts = portions ? plan.items : cart;
 const line = (d) =>
-  `<div class="food"><a href="menu/${d.file}/"><img src="assets/${d.file}.webp" alt="">${d.name}<small>${d.price} ₽</small></a><div data-qty="${d.file}"></div></div>`;
+  d.img
+    ? `<div class="food"><a href="menu/${d.file}/"><img src="assets/${d.img}.webp" alt="">${label(d)}<small>${d.price} ₽</small></a><div data-qty="${d.file}"></div></div>`
+    : `<div class="food"><span class="plainline">${label(d)}<small>${d.price} ₽</small></span><div data-qty="${d.file}"></div></div>`;
+// Для банкета показываем горячее, закуски, салаты и десерты (без напитков)
+const banquetCats = [
+  "Вторые блюда узбекской кухни",
+  "Шашлык",
+  "Мангал",
+  "Вторые блюда",
+  "Салаты",
+  "Холодные закуски",
+  "Горячие закуски",
+  "Десерты",
+];
 const menuNotice = document.createElement("div");
 menuNotice.className = "toast";
 menuNotice.setAttribute("role", "status");
@@ -135,9 +166,15 @@ if (portions) {
   const people = $("#people"),
     event = $("#event"),
     date = $("#eventDay");
-  portions.innerHTML = menu
-    .filter((d) => !d.breakfast)
-    .map(line)
+  portions.innerHTML = banquetCats
+    .map(
+      (c) =>
+        `<h4 class="portioncat">${c}</h4>` +
+        menu
+          .filter((d) => d.cat === c)
+          .map(line)
+          .join(""),
+    )
     .join("");
   function suggest() {
     const n = +people.value;

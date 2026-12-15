@@ -1,4 +1,4 @@
-import menu from "./menu.js?v=5";
+import menu from "./menu.js?v=6";
 
 export const read = (key, fallback = {}) =>
   JSON.parse(sessionStorage.getItem("vadud" + key) || "null") ?? fallback;
@@ -23,6 +23,19 @@ export const hasMorning = (items) =>
   menu.some((d) => d.breakfast && items[d.file]);
 export const sum = (items) =>
   menu.reduce((v, d) => v + d.price * (items[d.file] || 0), 0);
+const generic = [
+  "Пицца",
+  "Авторские чаи",
+  "Милкшейки",
+  "Смузи",
+  "Коктейли",
+  "Морсы",
+  "Фреши",
+];
+// Короткие названия («Клубничный», «Ассорти») дополняем разделом меню
+export const label = (d) =>
+  generic.includes(d.cat) ? d.cat + ": " + d.name : d.name;
+export const WHATSAPP = "79870679090";
 export const money = (n) => n.toLocaleString("ru-RU") + " ₽";
 export const visitText = (v) =>
   [dateText(v.day), v.time, v.place, v.count + " чел."].join(" · ");
@@ -33,7 +46,7 @@ export function review({ kind, items, details, day, time, people }) {
     .filter((d) => items[d.file])
     .map(
       (d) =>
-        d.name + " × " + items[d.file] + " — " + money(items[d.file] * d.price),
+        label(d) + " × " + items[d.file] + " — " + money(items[d.file] * d.price),
     );
   const lines = [kind, details, ...rows];
   if (rows.length) lines.push("Блюда на " + money(sum(items)));
@@ -77,9 +90,20 @@ export function review({ kind, items, details, day, time, people }) {
     $("#reviewTitle").textContent = "Заявка составлена";
     $("#review form").hidden = true;
     $("#localResult").hidden = false;
-    $("#resultText").textContent = [summary, name, tel, notes]
+    const text = [
+      summary,
+      "Имя: " + name,
+      "Телефон: " + tel,
+      notes && "Пожелания: " + notes,
+    ]
       .filter(Boolean)
       .join("\n");
+    $("#resultText").textContent = text;
+    $("#sendWhatsApp").href =
+      "https://wa.me/" +
+      WHATSAPP +
+      "?text=" +
+      encodeURIComponent("Здравствуйте! Заявка с сайта «Вадуд».\n" + text);
     $("#copyOrder").textContent = "Скопировать заявку";
     $("#copyOrder").onclick = async () => {
       try {
@@ -94,7 +118,7 @@ export function review({ kind, items, details, day, time, people }) {
       }
     };
     dialog.scrollTop = 0;
-    $("#copyOrder").focus({ preventScroll: true });
+    $("#sendWhatsApp").focus({ preventScroll: true });
   };
   $("#editOrder").onclick = () => {
     $("#localResult").hidden = true;
